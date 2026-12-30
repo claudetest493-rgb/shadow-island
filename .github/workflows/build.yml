@@ -1,0 +1,31 @@
+name: Build SHADOW ISLAND
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip project
+        run: unzip -o SHADOW_ISLAND.zip
+      - name: Setup Godot
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates ~/.config/godot
+          cp -r /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/
+          cp /root/.config/godot/editor_settings-4*.tres ~/.config/godot/
+      - name: Export
+        run: |
+          mkdir -p out
+          cd SHADOW_ISLAND
+          godot --headless --import
+          godot --headless --export-release "Windows" ../out/SHADOW_ISLAND.exe
+          godot --headless --export-debug "Android" ../out/SHADOW_ISLAND.apk
+          test -f ../out/SHADOW_ISLAND.exe
+          test -f ../out/SHADOW_ISLAND.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SHADOW_ISLAND-apk-exe
+          path: out/
